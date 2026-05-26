@@ -1313,11 +1313,12 @@ body.is-scrolling ::-webkit-scrollbar-thumb,
 }
 
 /* =========================================
-   終極修正：表單黑白狀態與下拉箭頭控制
+   表單黑白智慧發光分流與自定義下拉選單 (全新升級版)
    ========================================= */
 
-/* 1. 所有表單元件的基礎「純黑」狀態 */
-.form-control {
+/* 所有傳統文字輸入框的基礎「純黑」狀態 (保留你原本要的質感) */
+input.form-control,
+textarea.form-control {
     width: 100%;
     padding: 14px 20px;
     background: rgba(20, 20, 20, 0.8) !important;
@@ -1329,18 +1330,59 @@ body.is-scrolling ::-webkit-scrollbar-thumb,
     transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
-/* 2. 針對 Select 標籤補回「客製化白色下拉箭頭 SVG」，解決原生圖示消失問題 */
-select.form-control {
-    -webkit-appearance: none;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 15px center !important;
-    background-size: 24px !important;
+/* 1. 科技感自定義選單容器 */
+.cyber-dropdown {
+    width: 100%;
+    position: relative;
+    cursor: none !important;
+}
+
+/* 2. 自定義選單的主外觀（初始黑底、帶灰色提示字） */
+.cyber-dropdown-selected {
+    width: 100%;
+    padding: 14px 20px;
+    background: rgba(20, 20, 20, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 1rem;
+    user-select: none;
+    transition: all 0.3s ease;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 24px;
     padding-right: 45px;
 }
 
-/* 3. 動態提示文字初始設定 */
+/* 3. 當選單點擊打開時的發光邊框 */
+.cyber-dropdown.open .cyber-dropdown-selected {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+}
+
+/* 4. 智慧控制：姓名/信箱打字時、以及自定義選單選中時，一起亮起極客白！(完美保留你原本的需求) */
+.form-control:focus,
+.form-control:-webkit-autofill,
+input.form-control:not(:placeholder-shown),
+textarea.form-control:not(:placeholder-shown),
+.cyber-dropdown-selected.has-value {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-color: #ffffff !important;
+    color: #131313 !important;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.25) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23131313'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+}
+
+/* 5. 確保空值狀態下絕對維持純黑，防止跑版 */
+.form-control:placeholder-shown:not(:focus) {
+    background: rgba(20, 20, 20, 0.8) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+    box-shadow: none !important;
+}
+
+/* 6. 動態隱藏浮動提示文字 */
 .input-placeholder-text {
     position: absolute;
     left: 20px;
@@ -1351,41 +1393,49 @@ select.form-control {
     font-size: 0.95rem;
 }
 
-/* 4. 亮起「科技白」狀態的核心邏輯（精準分流，杜絕空表單亮白框） */
-/* A. 任何被點擊(Focus)的欄位 / 瀏覽器自動填入的欄位 */
-.form-control:focus,
-.form-control:-webkit-autofill,
-/* B. 文字框/文字區域：真的有打字時才觸發 */
-input.form-control:not(:placeholder-shown),
-textarea.form-control:not(:placeholder-shown),
-/* C. 下拉選單：因為不支援 placeholder，改用「是否通過 valid 驗證」來判定是否有選擇 */
-select.form-control:valid {
-    background-color: rgba(255, 255, 255, 0.96) !important;
-    border-color: #ffffff !important;
-    color: #131313 !important;
-    /* 文字反黑 */
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.25) !important;
-}
-
-/* 5. 當下拉選單亮起白框時，下拉箭頭自動變色為「黑色」 */
-select.form-control:focus,
-select.form-control:valid {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23131313'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") !important;
-}
-
-/* 6. 當滿足發光條件時，優雅隱藏原本的提示文字 */
 .form-control:focus~.input-placeholder-text,
 input.form-control:not(:placeholder-shown)~.input-placeholder-text,
-textarea.form-control:not(:placeholder-shown)~.input-placeholder-text,
-select.form-control:valid~.input-placeholder-text {
+textarea.form-control:not(:placeholder-shown)~.input-placeholder-text {
     opacity: 0;
     transform: translateX(15px);
 }
 
-/* 確保下拉清單展開時的選項依然是黑底白字 */
-select.form-control option {
+/* 7. 自定義選項清單浮動面板（這是讓你的滑鼠圈圈能完美進去的關鍵！） */
+.cyber-dropdown-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
     background: #141414;
+    border: 1px solid rgba(0, 242, 254, 0.3);
+    border-radius: 6px;
+    list-style: none;
+    padding: 6px 0;
+    margin: 0;
+    display: none;
+    z-index: 1000;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 242, 254, 0.15);
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.cyber-dropdown.open .cyber-dropdown-list {
+    display: block;
+}
+
+.cyber-dropdown-list li {
+    padding: 14px 20px;
     color: #fff;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    text-align: left;
+    cursor: none !important;
+}
+
+.cyber-dropdown-list li:hover {
+    background: rgba(0, 242, 254, 0.15);
+    color: var(--brand-blue);
+    text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
 }
 
 /* =========================================
@@ -1512,3 +1562,5 @@ select.form-control option {
         font-size: 0.8rem;
     }
 }
+
+
